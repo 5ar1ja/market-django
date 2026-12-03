@@ -1,3 +1,150 @@
-from django.shortcuts import render
+from typing import Any  # noqa: I001
+from apps.auths.serializers import (
+    UserDetailSerializer,
+    UserListSerializer,
+)
+from rest_framework_simplejwt.tokens import RefreshToken
 
-# Create your views here.
+from django.shortcuts import get_object_or_404
+
+from rest_framework.response import Response as DRFResponse
+from rest_framework.request import Request as DRFRequest
+from rest_framework.viewsets import ViewSet
+from rest_framework.decorators import action
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+    IsAdminUser,
+    IsAuthenticatedOrReadOnly,
+)
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
+
+from apps.auths.models import CustomUser
+from apps.auths.serializers import (
+    UserLoginSerializer,
+    UserBaseSerializer,
+    UserCreateSerializer,
+    UserUpdateSerializer,
+)
+from apps.auths.permissions import IsUserOwner
+
+
+class UserViewSet(ViewSet):
+    """
+    A viewset for managing users.
+    """
+
+    queryset = CustomUser.objects.all()
+    serializer_class = UserBaseSerializer
+    permission_classes = [IsAuthenticated]
+
+    def _get_user_object(self, request: DRFRequest) -> CustomUser:
+        lookup_field = getattr(self, "lookup_field", "pk")
+        lookup_value = self.kwargs.get(lookup_field)
+        user = get_object_or_404(self.queryset, pk=lookup_value)
+        self.check_object_permissions(request, user)
+        return user
+
+    def get_permissions(self):
+        if self.action in ["create", "login"]:
+            return [AllowAny()]
+        elif self.action in ["list", "destroy"]:
+            return [IsAdminUser()]
+        elif self.action in ["retrieve", "update", "partial_update", "details"]:
+            return [IsAuthenticated(), IsUserOwner()]
+        else:
+            return super().get_permissions()
+
+    def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        serializer = UserCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        refresh = RefreshToken.for_user(user)
+        return DRFResponse(
+            {
+                "user": UserListSerializer(user).data,
+                "refresh": str(refresh),
+                "access": str(refresh.access_token),
+            },
+            status=HTTP_201_CREATED,
+        )
+
+    @action(detail=False, methods=["post"], url_path="login")
+    def login(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        serializer = UserLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        refresh = RefreshToken.for_user(user)
+        return DRFResponse(
+            {
+                "user": UserListSerializer(user).data,
+                "refresh": str(refresh),
+                "access": str(refresh.access_token),
+            },
+            status=HTTP_200_OK,
+        )
+
+    # @action(detail=True, methods=["put"], url_path="update-password")
+    # def update_password(
+    #     self, request: DRFRequest, *args: Any, **kwargs: Any
+    # ) -> DRFResponse:
+    #     user = self.get_object()
+    #     if user != request.user:
+    #         raise PermissionDenied(
+    #             "You do not have permission to change this user's password."
+    #         )
+    #     serializer = UserPasswordUpdateSerializer(data=request.data)
+    #     serializer.is_valid(raise_exception=True)
+    #     user.set_password(serializer.validated_data["new_password"])
+    #     user.save()
+    #     return DRFResponse(
+    #         {"detail": "Password updated successfully."}, status=HTTP_200_OK
+    #     )
+
+    @action(detail=False, methods=["get"], url_path="me")
+    def me(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        user = request.user
+        serializer = UserDetailSerializer(user)
+        return DRFResponse(serializer.data, status=HTTP_200_OK)
+
+    # @action(detail=True, methods=["put"], url_path="update")
+    def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        user = self._get_user_object(request)
+        serializer = UserUpdateSerializer(
+            user,
+            data=request.data,
+            partial=request.method == "PATCH",
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return DRFResponse(serializer.data, status=HTTP_200_OK)
+
+    def partial_update(
+        self, request: DRFRequest, *args: Any, **kwargs: Any
+    ) -> DRFResponse:
+        return self.update(request, *args, **kwargs)
+
+    @action(detail=True, methods=["delete"], url_path="delete")
+    def delete(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        user = self.get_object()
+        if user != request.user:
+            raise PermissionDenied(
+                "You do not have permission to delete this user's account."
+            )
+        user.delete()
+        return DRFResponse(
+            {"detail": "User deleted successfully."}, status=HTTP_204_NO_CONTENT
+        )
+
+    # @action(detail=False, methods=["get"], url_path="list")
+    def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        users = self.queryset
+        serializer = UserListSerializer(users, many=True)
+        return DRFResponse(serializer.data, status=HTTP_200_OK)
+
+    @action(detail=True, methods=["get"], url_path="details")
+    def details(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        user = self._get_user_object(request)
+        serializer = UserDetailSerializer(user)
+        return DRFResponse(serializer.data, status=HTTP_200_OK)

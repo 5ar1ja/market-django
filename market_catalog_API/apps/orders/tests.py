@@ -23,7 +23,7 @@ class OrderTestCase(TestCase):
         )
     def test_default_status(self):
         self.assertEqual(self.order.status, Order.STATUS_CREATED)
-        self.assertEqual(self.order.payment_status)
+        self.assertFalse(self.order.payment_status)
 
     def test_item_snapshot(self):
         item = OrderItem.objects.create(order=self.order, product=self.product, quantity=2, price=Decimal("10.00"))

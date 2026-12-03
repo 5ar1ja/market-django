@@ -15,6 +15,7 @@ from pathlib import Path
 
 import os
 
+from celery.schedules import crontab
 
 # local imports
 from settings.conf import *
@@ -126,5 +127,12 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
+    },
+}
+
+CELERY_BEAT_SCHEDULE = {
+    "cancel-unpaid-orders": {
+        "task": "cancel_unpaid_orders",
+        "schedule": crontab(minute="*/10"),
     },
 }

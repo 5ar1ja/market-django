@@ -1,4 +1,5 @@
 from django.conf import settings
+from decimal import Decimal
 from django.db.models import (
     Model,
     ForeignKey,
@@ -22,14 +23,13 @@ class Order(Model):
     STATUS_IN_DELIVERY = 'in_delivery'
     STATUS_COMPLETED = 'completed'
     STATUS_CANCELED = 'canceled'
-    STATUS_CANCELLED = 'status_cancelled'
 
     STATUS_CHOICES = (
         (STATUS_CREATED, 'Created'),
         (STATUS_PAID, 'Paid'),
         (STATUS_IN_DELIVERY, 'In delivery'),
+        (STATUS_COMPLETED, 'Completed'),
         (STATUS_CANCELED, 'Canceled'),
-        (STATUS_CANCELLED, 'Cancelled'),
     )
     #ПОКУПАЕТЛЬ
     user = ForeignKey(
@@ -55,18 +55,19 @@ class Order(Model):
     created_at = DateTimeField(auto_now_add=True)
     updated_at = DateTimeField(auto_now=True)
 
-class Meta:
+    class Meta:
         ordering = ("-created_at",)
 
-        def __str__(self) -> str:
+    def __str__(self) -> str:
             return f"Order #{self.id}({self.get_status_display()})"
 
-        def recalculate_total(self) -> None:
+    def recalculate_total(self) -> None:
             total= 0
             for item in self.items.all():
                 total += item.get_cost()
             self.total_amount = total
             self.save(update_fields=["total_amount", "updated_at"])
+
 
 class OrderItem(Model):
         TITLE_MAX_LEN = 200

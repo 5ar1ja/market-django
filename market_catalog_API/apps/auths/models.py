@@ -6,6 +6,12 @@ from django.contrib.auth.models import (
 from django.db import models
 
 
+EMAIL_MAX_LENGTH = 255
+FIRST_NAME_MAX_LENGTH = 50
+LAST_NAME_MAX_LENGTH = 50
+PHONE_NUMBER_MAX_LENGTH = 20
+
+
 class CustomUserManager(BaseUserManager):
     def create_user(self, email: str, password: str, **extra_fields):
         if not email:
@@ -31,15 +37,14 @@ class CustomUserManager(BaseUserManager):
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     # Magic numbers
-    EMAIL_MAX_LENGTH = 255
-    FIRST_NAME_MAX_LENGTH = 50
-    LAST_NAME_MAX_LENGTH = 50
 
     # Основные данные
     email = models.EmailField(max_length=EMAIL_MAX_LENGTH, unique=True, db_index=True)
     first_name = models.CharField(max_length=FIRST_NAME_MAX_LENGTH, blank=True)
     last_name = models.CharField(max_length=LAST_NAME_MAX_LENGTH, blank=True)
-    phone_number = models.CharField(max_length=20, blank=True, null=True)
+    phone_number = models.CharField(
+        max_length=PHONE_NUMBER_MAX_LENGTH, blank=True, null=True
+    )
 
     # Служебные поля Django и временные метки
     is_active = models.BooleanField(default=True)

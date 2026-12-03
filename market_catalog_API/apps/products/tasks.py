@@ -5,10 +5,11 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
 from django.db import transaction
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
 from apps.products.api_constants import LOW_STOCK_THRESHOLD
+from apps.products.cache import invalidate_catalog
 from apps.products.models import Product
 
 
@@ -82,3 +83,20 @@ def notify_low_stock(product_id: int) -> None:
         product.save(
             update_fields=("low_stock_notified",)
         )
+
+@shared_task(ignore_result=True)
+def expire_products() -> int:
+    now = timezone.now()
+
+    count = Product.objects.filter(
+        is_available=True,
+        expires_at__lte=now,
+    ).update(
+        is_available=False,
+        updated_at=now,
+    )
+
+    if count:
+        invalidate_catalog()
+
+    return count

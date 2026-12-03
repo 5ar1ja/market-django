@@ -1,0 +1,63 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 14:51+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: Kazakh <kk@li.org>\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: apps/auths/permissions.py:16
+msgid "Permission denied! You don't own this account."
+msgstr "Рұқсат жоқ! Бұл аккаунт сізге тиесілі емес."
+
+#: apps/auths/serializers.py:43
+msgid "Email and password are required."
+msgstr "Пошта және құпиясөз міндетті"
+
+#: apps/auths/serializers.py:46 apps/auths/serializers.py:49
+msgid "Invalid email or password."
+msgstr "Қате пошта немесе құпиясөз"
+
+#: apps/auths/serializers.py:142
+msgid "Old password is incorrect."
+msgstr "Ескі құпия сөз қате."
+
+#: apps/auths/tasks.py:22
+msgid "Your password was changed"
+msgstr "Құпия сөзіңіз өзгертілді"
+
+#: apps/auths/tasks.py:24
+#, python-brace-format
+msgid ""
+"Hi {name},\n"
+"\n"
+"The password for your account was changed. If you did not make this change, "
+"please contact support."
+msgstr ""
+"Сәлем, {name},\n"
+"\n"
+"Аккаунтыңыздың құпия сөзі өзгертілді. Егер бұл өзгерісті сіз жасамасаңыз, "
+"қолдау қызметіне хабарласыңыз."
+
+#: apps/auths/views.py:133
+msgid "You do not have permission to delete this user's account."
+msgstr "Бұл пайдаланушының аккаунтын жоюға рұқсатыңыз жоқ."
+
+#: apps/auths/views.py:137
+msgid "User deleted successfully."
+msgstr "Пайдаланушы сәтті жойылды."
+
+#: apps/auths/views.py:166
+msgid "Password updated successfully."
+msgstr "Құпия сөз сәтті жаңартылды."

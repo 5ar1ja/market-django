@@ -2,10 +2,13 @@ from typing import Any  # noqa: I001
 from apps.auths.serializers import (
     UserDetailSerializer,
     UserListSerializer,
+    UserPasswordUpdateSerializer,
 )
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from django.shortcuts import get_object_or_404
+from django.db import transaction
+from django.utils.translation import gettext as _
 
 from rest_framework.response import Response as DRFResponse
 from rest_framework.request import Request as DRFRequest
@@ -28,6 +31,16 @@ from apps.auths.serializers import (
     UserUpdateSerializer,
 )
 from apps.auths.permissions import IsUserOwner
+from apps.auths.tasks import send_password_changed_email
+
+
+def _schedule_password_changed_email(user_id: int) -> None:
+    transaction.on_commit(
+        lambda: send_password_changed_email.apply_async(
+            args=[user_id], countdown=10
+        ),
+        robust=True,
+    )
 
 
 class UserViewSet(ViewSet):
@@ -85,22 +98,6 @@ class UserViewSet(ViewSet):
             status=HTTP_200_OK,
         )
 
-    # @action(detail=True, methods=["put"], url_path="update-password")
-    # def update_password(
-    #     self, request: DRFRequest, *args: Any, **kwargs: Any
-    # ) -> DRFResponse:
-    #     user = self.get_object()
-    #     if user != request.user:
-    #         raise PermissionDenied(
-    #             "You do not have permission to change this user's password."
-    #         )
-    #     serializer = UserPasswordUpdateSerializer(data=request.data)
-    #     serializer.is_valid(raise_exception=True)
-    #     user.set_password(serializer.validated_data["new_password"])
-    #     user.save()
-    #     return DRFResponse(
-    #         {"detail": "Password updated successfully."}, status=HTTP_200_OK
-    #     )
 
     @action(detail=False, methods=["get"], url_path="me")
     def me(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
@@ -117,7 +114,10 @@ class UserViewSet(ViewSet):
             partial=request.method == "PATCH",
         )
         serializer.is_valid(raise_exception=True)
+        password_changed = "password" in serializer.validated_data
         serializer.save()
+        if password_changed:
+            _schedule_password_changed_email(user.pk)
         return DRFResponse(serializer.data, status=HTTP_200_OK)
 
     def partial_update(
@@ -130,11 +130,11 @@ class UserViewSet(ViewSet):
         user = self.get_object()
         if user != request.user:
             raise PermissionDenied(
-                "You do not have permission to delete this user's account."
+                _("You do not have permission to delete this user's account.")
             )
         user.delete()
         return DRFResponse(
-            {"detail": "User deleted successfully."}, status=HTTP_204_NO_CONTENT
+            {("detail"): _("User deleted successfully.")}, status=HTTP_204_NO_CONTENT
         )
 
     # @action(detail=False, methods=["get"], url_path="list")
@@ -148,3 +148,20 @@ class UserViewSet(ViewSet):
         user = self._get_user_object(request)
         serializer = UserDetailSerializer(user)
         return DRFResponse(serializer.data, status=HTTP_200_OK)
+
+    @action(detail=False, methods=["put"], url_path="update-password")
+    def update_password(
+        self, request: DRFRequest, *args: Any, **kwargs: Any
+    ) -> DRFResponse:
+        user = request.user
+        serializer = UserPasswordUpdateSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        user.set_password(serializer.validated_data["new_password"])
+        user.save()
+        _schedule_password_changed_email(user.pk)
+        return DRFResponse(
+            {("detail"): _("Password updated successfully.")}, status=HTTP_200_OK
+        )

@@ -2,9 +2,24 @@ from decouple import config
 
 from datetime import timedelta
 
+from celery.schedules import crontab
+
 
 SECRET_KEY = config("SECRET_KEY", cast=str)
 ENV_ID = config("ENV_ID", cast=str)
+
+REDIS_URL = config("REDIS_URL", default="redis://127.0.0.1:6379/0")
+REDIS_CACHE_URL = config("REDIS_CACHE_URL", default="redis://127.0.0.1:6379/1")
+REDIS_OTP_URL = config("REDIS_OTP_URL", default="redis://127.0.0.1:6379/2")
+CELERY_BROKER_URL = config("CELERY_BROKER_URL", default=REDIS_URL)
+CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND", default=REDIS_URL)
+CELERY_BEAT_SCHEDULE = {
+    "cleanup-expired-otps": {
+        "task": "apps.auths.cleanup_expired_otps",
+        "schedule": crontab(minute="*/5"),
+    },
+}
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="webmaster@localhost")
 
 
 REST_FRAMEWORK = {
@@ -33,7 +48,7 @@ SIMPLE_JWT = {
     "JSON_ENCODER": None,
     "JWK_URL": None,
     "LEEWAY": 0,
-    "AUTH_HEADER_TYPES": ("JWT",),
+    "AUTH_HEADER_TYPES": ("Bearer",),
     "AUTH_HEADER_NAME": "HTTP_AUTHORIZATION",
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",

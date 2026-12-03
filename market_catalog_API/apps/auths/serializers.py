@@ -1,6 +1,8 @@
 from typing import Any, Dict, __all__  # noqa: I001
 
 from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext as _
+
 from rest_framework.serializers import (
     CharField,
     EmailField,
@@ -38,13 +40,13 @@ class UserLoginSerializer(Serializer):
         user: CustomUser | None = CustomUser.objects.filter(email=email).first()
 
         if not email or not password:
-            raise ValidationError("Email and password are required.")
+            raise ValidationError(_("Email and password are required."))
 
         if not user:
-            raise ValidationError("Invalid email or password.д")
+            raise ValidationError(_("Invalid email or password."))
 
         if not user.check_password(raw_password=password):
-            raise ValidationError("Invalid email or password.")
+            raise ValidationError(_("Invalid email or password."))
 
         attrs["user"] = user
 
@@ -120,3 +122,26 @@ class UserUpdateSerializer(UserBaseSerializer):
             instance.set_password(password)
         instance.save()
         return instance
+
+class UserPasswordUpdateSerializer(Serializer):
+    old_password = CharField(
+        write_only=True,
+        required=True,
+    )
+    new_password = CharField(
+        write_only=True,
+        required=True,
+    )
+
+    class Meta:
+        fields = ["old_password", "new_password"]
+
+    def validate_old_password(self, value: str) -> str:
+        user: CustomUser = self.context["request"].user
+        if not user.check_password(value):
+            raise ValidationError(_("Old password is incorrect."))
+        return value
+
+    def validate_new_password(self, value: str) -> str:
+        validate_password(value)
+        return value

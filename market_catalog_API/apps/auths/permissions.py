@@ -1,5 +1,7 @@
 from typing import Any
 
+from django.utils.translation import gettext as _
+
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request as DRFRequest
 
@@ -11,7 +13,7 @@ class IsUserOwner(BasePermission):
     Allow access only for users which refer to themselves.
     """
 
-    message = "Permission denied! You don't own this account."
+    message = _("Permission denied! You don't own this account.")
 
     def has_object_permission(self, request: DRFRequest, view: Any, obj: CustomUser) -> bool:
         """Returns True if the user is me."""

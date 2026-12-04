@@ -1,3 +1,6 @@
+from functools import partial
+
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -8,6 +11,7 @@ from rest_framework.viewsets import ViewSet
 from apps.reviews.models import Review
 from apps.reviews.permissions import IsReviewAuthorOrReadOnly
 from apps.reviews.serializers import ReviewSerializer
+from apps.reviews.tasks import notify_admins_about_new_review
 
 
 class ReviewViewSet(ViewSet):
@@ -45,7 +49,11 @@ class ReviewViewSet(ViewSet):
             data=request.data, context={"request": request}
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        review = serializer.save(is_approved=False)
+        transaction.on_commit(
+            partial(notify_admins_about_new_review.delay, review.pk),
+            robust=True,
+        )
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def retrieve(self, request, pk=None):

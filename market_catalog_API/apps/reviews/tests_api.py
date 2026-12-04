@@ -114,13 +114,13 @@ class ReviewCreateTests(ReviewAPIFixture):
                 "rating": 5,
                 "comment": "Great.",
                 "user": self.bob.pk,
-                "is_approved": False,
+                "is_approved": True,
             },
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         review = Review.objects.get(pk=response.data["id"])
         self.assertEqual(review.user, self.alice)
-        self.assertTrue(review.is_approved)
+        self.assertFalse(review.is_approved)
         self.assertEqual(response.data["author"], "alice@example.test")
 
     def test_user_cannot_review_same_product_twice(self):

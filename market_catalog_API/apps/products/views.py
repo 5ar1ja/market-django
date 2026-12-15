@@ -16,11 +16,11 @@ from rest_framework.viewsets import ViewSet
 
 from apps.products.api_constants import (
     CATALOG_CACHE_SECONDS,
+    LOW_STOCK_THRESHOLD,
     MAX_DATABASE_ID,
     PAGE_SIZE,
     READ_REQUESTS_PER_MINUTE,
     WRITE_REQUESTS_PER_MINUTE,
-    LOW_STOCK_THRESHOLD,
 )
 from apps.products.cache import catalog_key
 from apps.products.models import (

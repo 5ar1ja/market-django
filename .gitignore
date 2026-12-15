@@ -1,6 +1,6 @@
 .venv/
 __pycache__/
-*py[cod]
+*.py[cod]
 
 .env
 .env.*
@@ -11,3 +11,7 @@ __pycache__/
 media/
 celerybeat-schedule*
 *.log
+
+# IDE
+.idea/
+.vscode/

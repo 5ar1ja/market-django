@@ -9,7 +9,7 @@ msgid "Only catalog staff can change catalog data."
 msgstr "Изменять каталог могут только сотрудники магазина."
 
 msgid "Provide a translation for this field."
-msgstr "Укажите переавод этого поля."
+msgstr "Укажите перевод этого поля."
 
 msgid "A category cannot contain a cycle."
 msgstr "Категории не могут образовывать цикл."
@@ -17,7 +17,7 @@ msgstr "Категории не могут образовывать цикл."
 msgid "This product already has a value for this attribute."
 msgstr  "У товара уже есть значение этой характеристики."
 
-msgid "Stock ajdustment cannot ne zero."
+msgid "Stock adjustment cannot be zero."
 msgstr "Изменение остатка не может быть нулевым."
 
 msgid "Stock cannot become negative."
@@ -36,4 +36,4 @@ msgid ""
 msgstr ""
 "Товар: %(title)s\n"
 "Артикул: %(sku)s\n"
-"Остаток: %(stock)s\s"
+"Остаток: %(stock)s"

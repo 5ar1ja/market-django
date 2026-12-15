@@ -23,6 +23,8 @@ from common.languages import LANGUAGES
 
 from apps.products.api_constants import EXPIRY_CHECK_SECONDS
 
+from celery.schedules import crontab
+
 
 #Path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +46,7 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
 ]
 
 PROJECT_APPS = [
@@ -51,10 +54,10 @@ PROJECT_APPS = [
     "apps.products.apps.ProductsConfig",
     "apps.reviews.apps.ReviewsConfig",
     "apps.cart.apps.CartConfig",
+    "apps.orders.apps.OrdersConfig",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + PROJECT_APPS
-INSTALLED_APPS += ["rest_framework"]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -158,8 +161,12 @@ CELERY_TIMEZONE = TIME_ZONE
 DEFAULT_FROM_EMAIL = "noreply@market.local"
 
 CELERY_BEAT_SCHEDULE = {
+    "find-overdue-reviews": {
+        "task": "apps.reviews.tasks.find_overdue_reviews",
+        "schedule": crontab(hour=9, minute=0),
+    },
     "products-expire-publications": {
         "task": "apps.products.tasks.expire_products",
         "schedule": EXPIRY_CHECK_SECONDS,
-    }
+    },
 }

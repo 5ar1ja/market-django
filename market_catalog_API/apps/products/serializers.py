@@ -215,32 +215,35 @@ class ProductImageSerializer(serializers.ModelSerializer):
             "order",
         )
 
-        def save(self, **kwargs: Any) -> ProductImage:
-            product = self.validated_data.get(
-                "product",
-                getattr(self.instance, "product", None),
+    def save(self, **kwargs: Any) -> ProductImage:
+        product = self.validated_data.get(
+            "product",
+            getattr(self.instance, "product", None),
+        )
+
+        with transaction.atomic():
+            Product.objects.select_for_update().get(
+                pk=product.pk
             )
 
-            with transaction.atomic():
-                Product.objects.select_for_update().get(
-                    pk=product.pk
-                )
-                is_main = self.validated.get(
-                    "is_main",
-                    getattr(self.instance, "is_main", False),
+            is_main = self.validated_data.get(
+                "is_main",
+                getattr(self.instance, "is_main", False),
+            )
+
+            if is_main:
+                others = ProductImage.objects.filter(
+                    product=product
                 )
 
-                if is_main:
-                    others = ProductImage.objects.filter(
-                        product=product
+                if self.instance is not None:
+                    others = others.exclude(
+                        pk=self.instance.pk
                     )
-                    if self.instance is not None:
-                        others = others.exclude(
-                            pk=self.instance.pk
-                        )
-                    others.update(is_main=False)
 
-                return super().save(**kwargs)
+                others.update(is_main=False)
+
+            return super().save(**kwargs)
 
 
 class StockAdjustmentSerializer(serializers.Serializer):

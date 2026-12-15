@@ -17,7 +17,7 @@ msgstr "Санаттар арасында тұйық байланыс болма
 msgid "This product already has a value for this attribute."
 msgstr  "Бұл тауар үшін осы сипаттаманың мәні бұрыннан бар."
 
-msgid "Stock ajdustment cannot ne zero."
+msgid "Stock adjustment cannot be zero."
 msgstr "Қор өзгерісі нөлге тең болмауы керек."
 
 msgid "Stock cannot become negative."
@@ -36,4 +36,4 @@ msgid ""
 msgstr ""
 "Тауар: %(title)s\n"
 "Артикул: %(sku)s\n"
-"Қалған қор: %(stock)s\s"
+"Қалған қор: %(stock)s"

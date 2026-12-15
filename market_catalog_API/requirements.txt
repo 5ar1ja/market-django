@@ -6,3 +6,4 @@ Pillow==12.3.0
 djangorestframework==3.18.3
 celery[redis]==5.7.0
 redis==8.2.0
+polib==1.2.0

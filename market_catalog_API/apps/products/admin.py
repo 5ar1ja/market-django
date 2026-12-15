@@ -1,13 +1,18 @@
-from django.contrib.admin import ModelAdmin, TabularInline, register
+from django.contrib.admin import (
+    ModelAdmin,
+    TabularInline,
+    register,
+)
 
 from apps.products.models import (
-    Brand, 
-    Category, 
+    Brand,
+    Category,
     Product,
     ProductAttribute,
     ProductAttributeValue,
     ProductImage,
 )
+
 
 @register(Category)
 class CategoryAdmin(ModelAdmin):
@@ -31,7 +36,7 @@ class ProductImageInline(TabularInline):
 class ProductAttributeValueInline(TabularInline):
     model = ProductAttributeValue
     extra = 1
-    fields = ("attribute", "value")
+    fields = ("attribute", "value", "value_ru", "value_kk")
 
 
 @register(Product)
@@ -59,9 +64,13 @@ class ProductAdmin(ModelAdmin):
             {
                 "fields": (
                     "title",
+                    "title_ru",
+                    "title_kk",
                     "slug",
                     "sku",
                     "description",
+                    "description_ru",
+                    "description_kk",
                     "category",
                     "brand",
                 )}
@@ -74,6 +83,7 @@ class ProductAdmin(ModelAdmin):
                     "old_price",
                     "stock",
                     "is_available",
+                    "expires_at",
                 )
             }
         ),
@@ -89,7 +99,7 @@ class ProductAdmin(ModelAdmin):
 @register(ProductImage)
 class ProductImageAdmin(ModelAdmin):
     list_display = ("id", "product", "is_main", "order")
-    search_fields = ("product_title", "product_sku")
+    search_fields = ("product__title", "product__sku")
     list_filter = ("is_main",)
 
 

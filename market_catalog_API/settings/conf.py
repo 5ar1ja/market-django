@@ -22,15 +22,6 @@ CELERY_BEAT_SCHEDULE = {
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="webmaster@localhost")
 
 
-REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
-    ],
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ),
-}
-
 # ---------------------------------------
 # Simple JWT configuration
 #
@@ -72,3 +63,19 @@ SIMPLE_JWT = {
     "REVOKE_TOKEN_CLAIM": "hash_password",
     "CHECK_USER_IS_ACTIVE": True,
 }
+
+MARKET_REDIS_URL = config(
+    "MARKET_REDIS_URL",
+    default="redis://127.0.0.1:6379/1",
+    cast=str,
+)
+
+MARKET_BROKER_URL = config(
+    "MARKET_BROKER_URL",
+    default=config(
+        "CELERY_BROKER_URL",
+        default="redis://127.0.0.1:6379/2",
+        cast=str,
+    ),
+    cast=str,
+)

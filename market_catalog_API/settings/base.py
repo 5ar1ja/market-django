@@ -59,13 +59,6 @@ PROJECT_APPS = [
 
 INSTALLED_APPS = DJANGO_APPS + PROJECT_APPS
 
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": REDIS_CACHE_URL,
-    }
-}
-
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -117,31 +110,17 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-<<<<<<< HEAD
-LOCALE_PATHS = [
-    os.path.join(BASE_DIR, "locale"),
-]
-
-LANGUAGE_CODE = "en-us"
-=======
 LANGUAGE_CODE = "en"
 
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, "locale"),
 ]
->>>>>>> 2b3632fe52d1b247a0445210188237235550c42f
 
 TIME_ZONE = "UTC"
 
 USE_I18N = True
 
 USE_TZ = True
-
-LANGUAGES = [
-    ("en", "English"),
-    ("ru", "Russian"),
-    ("kz", "Kazakh"),
-]
 
 
 # Static files (CSS, JavaScript, Images)
@@ -155,11 +134,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
@@ -187,6 +162,7 @@ CELERY_TIMEZONE = TIME_ZONE
 DEFAULT_FROM_EMAIL = "noreply@market.local"
 
 CELERY_BEAT_SCHEDULE = {
+    **CELERY_BEAT_SCHEDULE,
     "find-overdue-reviews": {
         "task": "apps.reviews.tasks.find_overdue_reviews",
         "schedule": crontab(hour=9, minute=0),

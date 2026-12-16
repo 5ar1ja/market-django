@@ -3,12 +3,8 @@ Django==6.1.2
 python-decouple==3.8
 sqlparse==0.6.0
 Pillow==12.3.0
-<<<<<<< HEAD
-celery[redis]==5.7.0
-=======
 djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
 celery[redis]==5.7.0
 redis==8.2.0
 polib==1.2.0
->>>>>>> 2b3632fe52d1b247a0445210188237235550c42f

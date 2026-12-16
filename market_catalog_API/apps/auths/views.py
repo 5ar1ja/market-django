@@ -1,36 +1,30 @@
-from typing import Any  # noqa: I001
-from apps.auths.serializers import (
-    UserDetailSerializer,
-    UserListSerializer,
-    UserPasswordUpdateSerializer,
-)
-from rest_framework_simplejwt.tokens import RefreshToken
+from typing import Any
 
-from django.shortcuts import get_object_or_404
 from django.db import transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 
-from rest_framework.response import Response as DRFResponse
-from rest_framework.request import Request as DRFRequest
-from rest_framework.viewsets import ViewSet
 from rest_framework.decorators import action
-from rest_framework.permissions import (
-    AllowAny,
-    IsAuthenticated,
-    IsAdminUser,
-    IsAuthenticatedOrReadOnly,
-)
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.request import Request as DRFRequest
+from rest_framework.response import Response as DRFResponse
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
+from rest_framework.viewsets import ViewSet
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.auths.models import CustomUser
+from apps.auths.permissions import IsUserOwner
 from apps.auths.serializers import (
-    UserLoginSerializer,
     UserBaseSerializer,
     UserCreateSerializer,
+    UserDetailSerializer,
+    UserListSerializer,
+    UserLoginSerializer,
+    UserPasswordUpdateSerializer,
     UserUpdateSerializer,
 )
-from apps.auths.permissions import IsUserOwner
 from apps.auths.tasks import send_password_changed_email
 
 
@@ -51,23 +45,26 @@ class UserViewSet(ViewSet):
     queryset = CustomUser.objects.all()
     serializer_class = UserBaseSerializer
     permission_classes = [IsAuthenticated]
+    lookup_value_regex = r"\d+"
 
     def _get_user_object(self, request: DRFRequest) -> CustomUser:
         lookup_field = getattr(self, "lookup_field", "pk")
         lookup_value = self.kwargs.get(lookup_field)
-        user = get_object_or_404(self.queryset, pk=lookup_value)
+        try:
+            user = get_object_or_404(self.queryset.all(), pk=lookup_value)
+        except (ValueError, TypeError) as exc:
+            raise Http404 from exc
         self.check_object_permissions(request, user)
         return user
 
     def get_permissions(self):
         if self.action in ["create", "login"]:
             return [AllowAny()]
-        elif self.action in ["list", "destroy"]:
+        if self.action in ["list", "destroy"]:
             return [IsAdminUser()]
-        elif self.action in ["retrieve", "update", "partial_update", "details"]:
+        if self.action in ["retrieve", "update", "partial_update", "details", "delete"]:
             return [IsAuthenticated(), IsUserOwner()]
-        else:
-            return super().get_permissions()
+        return super().get_permissions()
 
     def create(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         serializer = UserCreateSerializer(data=request.data)
@@ -98,14 +95,15 @@ class UserViewSet(ViewSet):
             status=HTTP_200_OK,
         )
 
-
     @action(detail=False, methods=["get"], url_path="me")
     def me(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         user = request.user
         serializer = UserDetailSerializer(user)
         return DRFResponse(serializer.data, status=HTTP_200_OK)
 
-    # @action(detail=True, methods=["put"], url_path="update")
+    def retrieve(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        return self.details(request, *args, **kwargs)
+
     def update(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
         user = self._get_user_object(request)
         serializer = UserUpdateSerializer(
@@ -125,21 +123,25 @@ class UserViewSet(ViewSet):
     ) -> DRFResponse:
         return self.update(request, *args, **kwargs)
 
+    def destroy(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
+        user = self._get_user_object(request)
+        user.delete()
+        return DRFResponse(status=HTTP_204_NO_CONTENT)
+
     @action(detail=True, methods=["delete"], url_path="delete")
     def delete(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        user = self.get_object()
+        user = self._get_user_object(request)
         if user != request.user:
             raise PermissionDenied(
                 _("You do not have permission to delete this user's account.")
             )
         user.delete()
         return DRFResponse(
-            {("detail"): _("User deleted successfully.")}, status=HTTP_204_NO_CONTENT
+            {"detail": _("User deleted successfully.")}, status=HTTP_204_NO_CONTENT
         )
 
-    # @action(detail=False, methods=["get"], url_path="list")
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        users = self.queryset
+        users = self.queryset.all()
         serializer = UserListSerializer(users, many=True)
         return DRFResponse(serializer.data, status=HTTP_200_OK)
 
@@ -163,5 +165,5 @@ class UserViewSet(ViewSet):
         user.save()
         _schedule_password_changed_email(user.pk)
         return DRFResponse(
-            {("detail"): _("Password updated successfully.")}, status=HTTP_200_OK
+            {"detail": _("Password updated successfully.")}, status=HTTP_200_OK
         )

@@ -18,11 +18,12 @@ def refresh_language(
 
     transaction.on_commit(
         lambda: cache.set(
-            key, 
-            value, 
+            key,
+            value,
             LANGUAGE_CACHE_SECONDS,
-            )
-        )
+        ),
+        robust=True,
+    )
 
 
 @receiver(post_delete, sender=CustomUser)
@@ -34,5 +35,6 @@ def remove_language(
     key = language_key(instance.pk)
 
     transaction.on_commit(
-        lambda: cache.delete(key)
-        )
+        lambda: cache.delete(key),
+        robust=True,
+    )

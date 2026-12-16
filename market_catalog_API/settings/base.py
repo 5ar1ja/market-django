@@ -15,6 +15,7 @@ from pathlib import Path
 
 import os
 
+from celery.schedules import crontab
 
 # local imports
 from settings.conf import *
@@ -22,8 +23,6 @@ from settings.conf import *
 from common.languages import LANGUAGES
 
 from apps.products.api_constants import EXPIRY_CHECK_SECONDS
-
-from celery.schedules import crontab
 
 
 #Path
@@ -47,6 +46,7 @@ DJANGO_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework_simplejwt",
 ]
 
 PROJECT_APPS = [
@@ -140,7 +140,11 @@ MAILERS = {
 }
 
 REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
         "common.authentication.PreferredLanguageBasicAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
@@ -164,6 +168,10 @@ CELERY_BEAT_SCHEDULE = {
     "find-overdue-reviews": {
         "task": "apps.reviews.tasks.find_overdue_reviews",
         "schedule": crontab(hour=9, minute=0),
+    },
+    "cancel-unpaid-orders": {
+        "task": "cancel_unpaid_orders",
+        "schedule": crontab(minute="*/10"),
     },
     "products-expire-publications": {
         "task": "apps.products.tasks.expire_products",

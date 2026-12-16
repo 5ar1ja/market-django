@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: market-products-endterm\n"
+"Language: kk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Only catalog staff can change catalog data."
+msgstr "Каталог деректерін  тек дүкен қызметкерлері ғана өзгерте алады."
+
+msgid "Provide a translation for this field."
+msgstr "Осы өрістің аудармасын енгізіңіз."
+
+msgid "A category cannot contain a cycle."
+msgstr "Санаттар арасында тұйық байланыс болмауы керек."
+
+msgid "This product already has a value for this attribute."
+msgstr  "Бұл тауар үшін осы сипаттаманың мәні бұрыннан бар."
+
+msgid "Stock adjustment cannot be zero."
+msgstr "Қор өзгерісі нөлге тең болмауы керек."
+
+msgid "Stock cannot become negative."
+msgstr "Қор мөлшері теріс болмауы керек."
+
+msgid "This change conflicts with related catalog data."
+msgstr "Бұл өзгеріс каталогтың байланысты деректерімен қайшы келеді."
+
+msgid "Low stock: %(title)s"
+msgstr "Тауар қоры азайды: %(title)s"
+
+msgid ""
+"Product: %(title)s\n"
+"SKU: %(sku)s\n"
+"Stock remaining: %(stock)s"
+msgstr ""
+"Тауар: %(title)s\n"
+"Артикул: %(sku)s\n"
+"Қалған қор: %(stock)s"

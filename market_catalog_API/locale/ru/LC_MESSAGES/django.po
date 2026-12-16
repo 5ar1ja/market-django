@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: market-products-endterm\n"
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Only catalog staff can change catalog data."
+msgstr "Изменять каталог могут только сотрудники магазина."
+
+msgid "Provide a translation for this field."
+msgstr "Укажите перевод этого поля."
+
+msgid "A category cannot contain a cycle."
+msgstr "Категории не могут образовывать цикл."
+
+msgid "This product already has a value for this attribute."
+msgstr  "У товара уже есть значение этой характеристики."
+
+msgid "Stock adjustment cannot be zero."
+msgstr "Изменение остатка не может быть нулевым."
+
+msgid "Stock cannot become negative."
+msgstr "Остаток не может стать отрицательным."
+
+msgid "This change conflicts with related catalog data."
+msgstr "Изменение конфликтует со связанными данными каталога."
+
+msgid "Low stock: %(title)s"
+msgstr "Низкий остаток: %(title)s"
+
+msgid ""
+"Product: %(title)s\n"
+"SKU: %(sku)s\n"
+"Stock remaining: %(stock)s"
+msgstr ""
+"Товар: %(title)s\n"
+"Артикул: %(sku)s\n"
+"Остаток: %(stock)s"

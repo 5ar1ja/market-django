@@ -20,6 +20,10 @@ from celery.schedules import crontab
 # local imports
 from settings.conf import *
 
+from common.languages import LANGUAGES
+
+from apps.products.api_constants import EXPIRY_CHECK_SECONDS
+
 
 #Path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,6 +65,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "common.middleware.PreferredLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -104,7 +109,11 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+
+LOCALE_PATHS = [
+    os.path.join(BASE_DIR, "locale"),
+]
 
 TIME_ZONE = "UTC"
 
@@ -130,9 +139,42 @@ MAILERS = {
     },
 }
 
+REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "common.authentication.PreferredLanguageBasicAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": MARKET_REDIS_URL,
+        "KEY_PREFIX": "market",
+    }
+}
+
+CELERY_BROKER_URL = MARKET_BROKER_URL
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TIMEZONE = TIME_ZONE
+
+DEFAULT_FROM_EMAIL = "noreply@market.local"
+
 CELERY_BEAT_SCHEDULE = {
+    "find-overdue-reviews": {
+        "task": "apps.reviews.tasks.find_overdue_reviews",
+        "schedule": crontab(hour=9, minute=0),
+    },
     "cancel-unpaid-orders": {
         "task": "cancel_unpaid_orders",
         "schedule": crontab(minute="*/10"),
+    },
+    "products-expire-publications": {
+        "task": "apps.products.tasks.expire_products",
+        "schedule": EXPIRY_CHECK_SECONDS,
     },
 }

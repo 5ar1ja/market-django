@@ -4,6 +4,7 @@ from django.contrib.auth.models import (
     PermissionsMixin,
 )
 from django.db import models
+from common.languages import LANGUAGES
 
 
 EMAIL_MAX_LENGTH = 255
@@ -44,6 +45,11 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     last_name = models.CharField(max_length=LAST_NAME_MAX_LENGTH, blank=True)
     phone_number = models.CharField(
         max_length=PHONE_NUMBER_MAX_LENGTH, blank=True, null=True
+    )
+    preferred_language = models.CharField(
+        max_length=2,
+        choices=LANGUAGES,
+        default="en",
     )
 
     # Служебные поля Django и временные метки
